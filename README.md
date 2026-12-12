@@ -1,64 +1,76 @@
-# Role Play Game
+# Rymdäventyret
 
-Ett textbaserat rollspel på svenska i rymdmiljö (*Starlight Odyssey*). Du vaknar på ett skepp i
-kris, väljer vad du gör och slår en tjugosidig tärning när det behövs. En AI-berättare (Google
-Gemini) skriver hur just ditt val gick.
+Rymdäventyret is a learning app for children on [Skolappar](https://www.skolappar.org).
 
-**Spela:** https://starlight-odyssey-rpg-616316980220.us-west1.run.app · En del av [Skolappar](https://www.skolappar.com) – pedagogiska appar av föräldrar · öppen källkod (MIT)
+## Play it
 
-![Role Play Game](docs/skarmbild.png)
+**https://rymdaventyret.skolappar.org/** – free, no account, works on a tablet, a phone and a computer.
+Until it is approved in the catalogue: https://rymdaventyret.shipholm.dev/
 
-Appen är byggd i Google AI Studio och körs på Google Cloud Run. Den är ännu inte flyttad till
-Skolappars egen drift.
+> Du vaknar ensam på ett rymdskepp. Välj vad som händer, slå en tjugosidig tärning och hitta alla fem sluten – och skriv sedan ditt eget äventyr med scener, bilder och val.
 
-## Vad du kan göra
+## About Skolappar
 
-- **Förgrenad berättelse**: noder med text och vägval, definierade i `storyData.ts`, fram till
-  ett slut där du kan starta om.
-- **Tärningsslag (1–20)**: vissa val har en svårighet ("KASTA 12+"). Lyckas du går berättelsen
-  åt ett håll, misslyckas du åt ett annat och tappar 2 HP.
-- **AI-berättare**: efter ett tärningsslag skriver Gemini (`gemini-2.5-flash`) ett kort, dramatiskt
-  stycke om utfallet. Går anropet fel visas den vanliga texten.
-- **Inventarie och utrustning**: föremål som vapen, dräkt, nyckelkort och förbandslåda. Vapen
-  och skydd kan utrustas och tas av, förbandslådan läker HP.
-- **Adminläge** som visar alla noder, deras text och vägval (skrivskyddat – knapparna för att
-  skapa och spara noder gör inget ännu).
+[Skolappar](https://www.skolappar.org) is a free catalogue of learning apps for children, made by parents
+who build apps for their own children with their AI agents. The apps are open source: free to play, free to
+share and free to build on.
 
-## Kom igång
+## Build your own
+
+Connect your AI agent (Claude, ChatGPT, Hermes, Cursor …) to **`https://www.skolappar.org/mcp`**. It gets the
+build guide, ready-made starters, Kotten the mascot and the checks, and it submits the finished app for review.
+
+Publish the app wherever you like:
+
+- **[Shipholm](https://shipholm.com)** is made for it – your agent publishes in one step, a push to `main` is
+  the deploy, it runs in Europe and small apps are free. It also gives the app recorded Swedish voices,
+  pictures in Skolappar's style and AI of its own.
+- **Vercel, Netlify** or any other web host works just as well – Skolappar only needs a public https address.
+
+## About this app
+
+![Rymdäventyret](public/kort.png)
+
+## Om appen
+
+Du vaknar ensam på stjärnskeppet Lyra. Motorn har stannat efter att en komet sprutat damm på skeppet, och
+resten av besättningen sover. Tillsammans med hjälproboten Pling väljer du vad som händer.
+
+- **Förgrenat äventyr:** 21 scener och fem olika slut. Inget val gör att spelet tar slut för gott.
+- **Tärningen:** vissa val avgörs av en tjugosidig tärning. Före slaget står chansen, till exempel
+  ”Du behöver 12 eller mer – chansen är 9 av 20 (45 %)”.
+- **Saker att hitta:** ficklampa, nyckelkort, verktygslåda och rymddräkt öppnar nya val.
+- **AI-berättaren** (går att stänga av): efter ett tärningsslag berättar Shipholms AI med egna ord hur det
+  gick. Bara valet och tärningen skickas. Svarar den inte visas appens egna meningar.
+- **Skriv ditt eget:** bygg ett eget äventyr av scener med text, bild och val (även med tärning). Appen visar
+  om en scen inte går att nå, om ett val inte leder någonstans eller om sluten saknas. Äventyren sparas på
+  enheten och kan sparas som en fil att ge till en kompis. ”Ändra i Rymdäventyret” gör en kopia att bygga om.
+
+För åk 4–6. Inget konto, ingen reklam, inga uppgifter om barn.
+
+## Läroplanen
+
+- **Svenska, åk 4–6 – Texter:** Berättande texters budskap, språkliga drag och uppbyggnad. (SV.4-6.3.2)
+- **Svenska, åk 4–6 – Skriva:** Skapande av texter där ord, bild och ljud samspelar, såväl med som utan digitala verktyg. (SV.4-6.1.4)
+- **Matematik, åk 4–6 – Sannolikhet:** Slumpmässiga händelser, chans och risk. (MA.4-6.4.1)
+
+## Files
+
+- `public/story.js` – the built-in adventure: scenes, choices, dice, items and the narrator's lines, and the
+  pictures a scene can have (`BILDER`). The editor makes stories of the same shape.
+- `public/app.js` – the game and the editor: playing a story, the die, the AI narrator
+  (`POST https://api.shipholm.com/ai/rymdaventyret`, only from the app's own addresses; the instruction is set
+  on Shipholm with `enable_web_ai`), endings found, the child's own stories in `localStorage`
+  (key `rymdaventyret:v1`), the check, saving and opening files.
+- `public/bilder/` – the scene pictures, drawn with Shipholm's `draw`.
+- `Dockerfile`, `deploy/nginx.conf` – serves `public/` (on Shipholm the files are served by the shared server).
+
+The first version of this game was made in Google AI Studio; that code is on the branch `ai-studio`.
+
+## Try it
 
 ```bash
-npm install
-npm run dev      # utvecklingsserver
-npm run build    # produktionsbygge till dist/
-npm run preview  # förhandsgranska bygget
+cd public && python3 -m http.server 8851
 ```
 
-Appen behöver en Gemini-nyckel i miljövariabeln `API_KEY` (till exempel i `.env.local`).
-`vite.config.ts` bakar in den i klientkoden vid bygget.
-
-## Integritet
-
-- Inget konto, inga kakor och ingen lagring i webbläsaren – spelet börjar om när sidan laddas om.
-- **Google Gemini anropas direkt från webbläsaren** med nyckeln från `API_KEY`. Det som skickas
-  är nodens text, ditt val och tärningsresultatet. Eftersom nyckeln ligger i den byggda koden
-  kan den läsas av alla som öppnar appen.
-- Scenbilderna hämtas från `picsum.photos`. Typsnitten (Cinzel, Orbitron, Roboto Mono) hämtas
-  från Google Fonts och Tailwind från `cdn.tailwindcss.com`. `index.html` har också en
-  importmap mot `esm.sh` från AI Studio. Adminvyns bakgrund hämtas från `transparenttextures.com`.
-- Adminläget skyddas av en PIN-kod som står i klientkoden, så det är inget riktigt skydd.
-
-## Struktur
-
-```
-App.tsx                    spelvy, tärningslogik, inloggning till adminläget
-storyData.ts               berättelsens noder, val och föremål
-services/geminiService.ts  anrop till Gemini
-components/DiceRoller.tsx  tärningsanimation
-components/Inventory.tsx   HP, utrustning och inventarie
-components/AdminPanel.tsx  översikt över noderna
-types.ts                   typer för noder, val, föremål och spelare
-```
-
-## Licens
-
-MIT – se [LICENSE](LICENSE).
+The AI narrator answers only on the app's own address; locally it falls back to the app's own lines.

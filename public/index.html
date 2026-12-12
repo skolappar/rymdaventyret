@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rymdäventyret</title>
+  <meta name="description" content="Ett rymdäventyr där du väljer vad som händer och slår en tjugosidig tärning – och skriver sedan ditt eget äventyr med scener, val och slut.">
+  <link rel="canonical" href="https://rymdaventyret.skolappar.org/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Rymdäventyret">
+  <meta property="og:description" content="Välj vad som händer, slå tärningen och hitta alla fem sluten – skriv sedan ditt eget äventyr.">
+  <meta property="og:url" content="https://rymdaventyret.skolappar.org/">
+  <meta property="og:image" content="https://rymdaventyret.skolappar.org/og.png">
+  <meta property="og:locale" content="sv_SE">
+  <meta name="theme-color" content="#1d2b5e">
+  <!-- The revision: raise both with every change that goes live (app.js shows them on the start screen) -->
+  <meta name="skolappar:version" content="1">
+  <meta name="skolappar:updated" content="2026-12-13">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.skolappar.org/kotten.js" defer></script>
+</head>
+<body>
+  <main id="app" class="app">
+    <!-- Top left is Kotten's (Skolappar's home button): the bar starts to the right of it -->
+    <header class="bar">
+      <button class="back" id="back" type="button" hidden>‹ Tillbaka</button>
+      <span class="items" id="items" aria-label="Det du har med dig"></span>
+      <span class="score" id="score" aria-live="polite"></span>
+      <button class="icon" id="sound" type="button" aria-label="Ljud på" aria-pressed="true">🔊</button>
+    </header>
+
+    <!-- Start -->
+    <section class="screen" id="home">
+      <div class="hero">
+        <img src="bilder/brygga.svg" alt="Bryggan på ett rymdskepp med stjärnor, en komet och en lila planet i fönstret" width="400" height="300">
+        <div>
+          <h1>Rymdäventyret</h1>
+          <p class="lead">Du vaknar ensam på ett rymdskepp. Du väljer vad som händer – och ibland avgör tärningen.</p>
+          <div class="row start">
+            <button class="primary" id="play" type="button">▶ Spela</button>
+            <button class="secondary" id="write" type="button">✏️ Skriv ditt eget</button>
+          </div>
+          <p class="found" id="found"></p>
+          <button class="toggle" id="ai" type="button" aria-pressed="true">🤖 AI-berättaren: på</button>
+        </div>
+      </div>
+      <p class="facts">Åk 4–6, svenska. Ett äventyr tar fem till tio minuter, och det finns fem slut att hitta.</p>
+      <details class="adult">
+        <summary>För dig som är vuxen</summary>
+        <p><b>Lgr22, svenska åk 4–6:</b> ”Berättande texters budskap, språkliga drag och uppbyggnad.” (SV.4-6.3.2) och ”Skapande av texter där ord, bild och ljud samspelar, såväl med som utan digitala verktyg.” (SV.4-6.1.4). <b>Matematik åk 4–6:</b> ”Slumpmässiga händelser, chans och risk …” (MA.4-6.4.1)</p>
+        <p>Barnet läser ett förgrenat äventyr och väljer vad som händer. Vissa val avgörs av en tjugosidig tärning, och appen visar chansen före slaget (”9 av 20”). Det finns fem olika slut, och inget val gör att spelet tar slut för gott. I ”Skriv ditt eget” bygger barnet ett eget äventyr av scener med text, bild och val, och appen visar om en scen inte går att nå, om ett val inte leder någonstans eller om sluten saknas – inledning, händelseförlopp och avslutning.</p>
+        <p>Allt står i text, så appen fungerar utan ljud. AI-berättaren (Shipholms AI, på svenska servrar) berättar med egna ord hur ett tärningsslag gick i det inbyggda äventyret. Bara valet och tärningen skickas, aldrig något barnet har skrivit. Den går att stänga av på startskärmen, och då visas appens egna meningar.</p>
+        <p>Barnets egna äventyr sparas bara på den här enheten och kan sparas som en fil att dela. Bilderna är ritade av Shipholms illustrationsverktyg.</p>
+        <p>Inga konton, ingen reklam, inga uppgifter om barn.</p>
+        <p class="version" data-version></p>
+      </details>
+      <p class="version" id="version" data-version></p>
+    </section>
+
+    <!-- Playing a story (the built-in one or the child's own) -->
+    <section class="screen" id="play-screen" hidden>
+      <article class="scene">
+        <figure class="pic" id="pic"></figure>
+        <div class="words">
+          <h2 id="s-title"></h2>
+          <p class="text" id="s-text"></p>
+          <p class="got" id="s-got" aria-live="polite" hidden></p>
+          <div class="roll" id="roll" hidden>
+            <p class="need" id="need"></p>
+            <div class="die" id="die" aria-live="polite">🎲</div>
+            <p class="outcome" id="outcome" aria-live="polite"></p>
+            <p class="told" id="told" aria-live="polite" hidden></p>
+            <div class="row">
+              <button class="primary" id="roll-go" type="button">🎲 Slå tärningen</button>
+              <button class="secondary" id="roll-on" type="button" hidden>Fortsätt ›</button>
+              <button class="plain" id="roll-back" type="button">Välj något annat</button>
+            </div>
+          </div>
+          <div class="choices" id="choices"></div>
+          <div class="ending" id="ending" hidden>
+            <img class="kotten" src="kotten-jublar.svg" alt="Kotten jublar" width="120" height="120">
+            <p class="result" id="result"></p>
+            <div class="stars" id="stars" aria-hidden="true"></div>
+            <div class="row">
+              <button class="primary" id="again" type="button">Spela igen</button>
+              <button class="secondary" id="to-start" type="button">Tillbaka</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- The child's own adventures -->
+    <section class="screen" id="mine" hidden>
+      <h2>Skriv ditt eget äventyr</h2>
+      <p class="lead">Ett äventyr är scener. Varje scen har en text, en bild och val som leder till andra scener. Några scener är slut.</p>
+      <div class="list" id="my-list"></div>
+      <div class="row">
+        <button class="primary" id="new-story" type="button">＋ Nytt äventyr</button>
+        <button class="secondary" id="copy-story" type="button">Ändra i Rymdäventyret</button>
+        <label class="plain file">📂 Öppna en fil<input type="file" id="open-file" accept=".json,application/json"></label>
+      </div>
+      <p class="fine">Dina äventyr sparas bara på den här enheten. Spara som fil för att ge ett äventyr till en kompis.</p>
+    </section>
+
+    <!-- One adventure: its scenes as cards, the check, and what to do with it -->
+    <section class="screen" id="story" hidden>
+      <label class="field">Äventyrets namn<input id="st-name" maxlength="40" autocomplete="off"></label>
+      <div class="check" id="check" aria-live="polite"></div>
+      <div class="cards" id="cards"></div>
+      <div class="row">
+        <button class="secondary" id="add-scene" type="button">＋ Ny scen</button>
+        <button class="primary" id="play-own" type="button">▶ Spela</button>
+        <button class="plain" id="save-file" type="button">💾 Spara som fil</button>
+        <button class="plain danger" id="del-story" type="button">Ta bort äventyret</button>
+      </div>
+    </section>
+
+    <!-- One scene -->
+    <section class="screen" id="scene-ed" hidden>
+      <label class="field">Scenens rubrik<input id="sc-title" maxlength="40" autocomplete="off"></label>
+      <label class="field">Vad händer?<textarea id="sc-text" maxlength="600" rows="5"></textarea></label>
+      <p class="fine" id="sc-count"></p>
+      <fieldset class="pics"><legend>Bild</legend><div id="sc-pics" class="pic-grid"></div></fieldset>
+      <label class="tick"><input type="checkbox" id="sc-end"> Den här scenen är ett slut</label>
+      <div id="sc-choices"></div>
+      <div class="row">
+        <button class="secondary" id="add-choice" type="button">＋ Nytt val</button>
+        <button class="plain" id="sc-first" type="button">Börja äventyret här</button>
+        <button class="plain danger" id="sc-del" type="button">Ta bort scenen</button>
+      </div>
+      <div class="row"><button class="primary" id="sc-done" type="button">Klar</button></div>
+    </section>
+  </main>
+  <script src="story.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
