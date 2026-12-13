@@ -46,7 +46,7 @@ window.RYMD = {
       ],
     },
     verkstad: {
-      title: 'Den låsta dörren', pic: 'verkstad',
+      title: 'Den låsta dörren', pic: 'dorr',
       text: 'Verkstadsdörren är låst. På en skylt står det: ”Bara med nyckelkort.” Bredvid dörren sitter en panel med tio knappar.',
       choices: [
         { text: 'Öppna med det röda nyckelkortet', needs: 'kort', to: 'verkstad_inne' },
@@ -166,7 +166,7 @@ window.RYMD = {
 
 // The pictures a scene can have – also the ones a child picks from in the editor.
 window.BILDER = {
-  kammare: 'Sovkapslar', korridor: 'Korridor med robot', kok: 'Kök', verkstad: 'Verkstad', motor: 'Motorrum',
+  kammare: 'Sovkapslar', korridor: 'Korridor med robot', kok: 'Kök', dorr: 'Låst dörr', verkstad: 'Verkstad', motor: 'Motorrum',
   vaxthus: 'Växthus', ute: 'Utanför skeppet', brygga: 'Bryggan', komet: 'Komet', planet: 'Lila planet',
   jorden: 'Jorden', stjarnor: 'Stjärnfall',
 };
