@@ -55,6 +55,9 @@
     step: () => { tone(440, 0, 0.06, 'triangle', 0.06); tone(660, 0.05, 0.08, 'triangle', 0.05); },
   };
 
+  // load every scene picture once, so no scene is blank the first time it shows
+  try { Object.keys(window.BILDER || {}).forEach((p) => { new Image().src = 'bilder/' + p + '.svg'; }); } catch { /* fine without */ }
+
   // ---------- reading aloud ----------
   // The built-in story's lines are MP3 files made once (ljud/lines.js: text -> files). Anything else – the
   // child's own story, the AI narrator's words – is read by Shipholm's /speak when asked, and not kept.
@@ -78,7 +81,7 @@
         if (files) { for (const f of files) if (!(await playSrc('ljud/' + f + '.mp3', my))) return; }
         else {
           const res = await fetch(SPEAK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text: clip(text, 3000), voice: 'nst' }), signal: AbortSignal.timeout(30000) });
+            body: JSON.stringify({ text: clip(text, 3000), voice: 'omni' }), signal: AbortSignal.timeout(30000) });
           if (!res.ok || my !== run) return;
           const url = URL.createObjectURL(await res.blob());
           await playSrc(url, my); URL.revokeObjectURL(url);

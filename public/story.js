@@ -39,7 +39,7 @@ window.RYMD = {
     },
     kok: {
       title: 'Köket', pic: 'kok', gives: ['ficklampa'],
-      text: 'I köket svävar brödsmulor i luften, för tyngdkraften är svag när motorn står still. Du äter en skål gröt med en sked som nästan flyger iväg. Under bordet ligger en ficklampa.',
+      text: 'I köket svävar brödsmulor i luften – när motorn står still är allt i skeppet tyngdlöst. Du äter en skål gröt med en sked som nästan flyger iväg. Under bordet ligger en ficklampa.',
       choices: [
         { text: 'Gå till verkstaden', to: 'verkstad' },
         { text: 'Gå till motorrummet', to: 'motor' },
@@ -116,7 +116,7 @@ window.RYMD = {
     },
     brygga: {
       title: 'Bryggan', pic: 'brygga',
-      text: 'Genom det stora fönstret ser du jorden långt borta, som en liten blå prick. Nära skeppet glittrar kometen, och till vänster lyser en lila planet som inte finns på någon karta.',
+      text: 'Genom det stora fönstret ser du stjärnor åt alla håll. Nära skeppet glittrar kometen, och till höger lyser en lila planet som inte finns på någon karta.',
       choices: [
         { text: 'Styr hem mot jorden', to: 'slut_jorden' },
         { text: 'Flyg nära kometen och undersök den', dice: 11, to: 'slut_komet', fail: 'brygga_skak',
