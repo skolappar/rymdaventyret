@@ -5,6 +5,7 @@
   'use strict';
   const APP = 'rymdaventyret';
   const AI_URL = 'https://api.shipholm.com/ai/' + APP;
+  const SPEAK_URL = 'https://api.shipholm.com/speak';   // reads text only known at run time; nothing is kept
   const KEY = 'rymdaventyret:v1';
   const LIMITS = { scenes: 40, choices: 4, title: 40, text: 600, choice: 60, name: 40 };
   const $ = (id) => document.getElementById(id);
@@ -14,7 +15,7 @@
   const store = (() => {
     let s = {};
     try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { s = {}; }
-    return Object.assign({ endings: [], ai: true, sound: true, stories: [] }, s);
+    return Object.assign({ endings: [], ai: true, sound: true, read: false, stories: [] }, s);
   })();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* full or private mode */ } };
 
@@ -51,12 +52,49 @@
     win: () => { tone(523, 0, 0.15); tone(784, 0.12, 0.3); },
     miss: () => { tone(392, 0, 0.18, 'triangle'); tone(330, 0.15, 0.3, 'triangle'); },
     end: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.35)),
+    step: () => { tone(440, 0, 0.06, 'triangle', 0.06); tone(660, 0.05, 0.08, 'triangle', 0.05); },
   };
+
+  // ---------- reading aloud ----------
+  // The built-in story's lines are MP3 files made once (ljud/lines.js: text -> files). Anything else – the
+  // child's own story, the AI narrator's words – is read by Shipholm's /speak when asked, and not kept.
+  const voice = (() => {
+    let audio = null, run = 0, btn = null;
+    const mark = (b) => { if (btn) btn.classList.remove('on'); btn = b || null; if (btn) btn.classList.add('on'); };
+    function stop() { run++; if (audio) { audio.pause(); audio.src = ''; audio = null; } mark(null); }
+    async function playSrc(src, my) {
+      if (my !== run) return false;
+      audio = new Audio(src);
+      await new Promise((done) => { audio.onended = audio.onerror = done; audio.play().catch(done); });
+      return my === run;
+    }
+    async function say(text, b) {
+      stop();
+      text = String(text || '').trim();
+      if (!store.sound || !text) return;
+      const my = run; mark(b);
+      const files = (window.RYMD_LJUD || {})[text];
+      try {
+        if (files) { for (const f of files) if (!(await playSrc('ljud/' + f + '.mp3', my))) return; }
+        else {
+          const res = await fetch(SPEAK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: clip(text, 3000), voice: 'nst' }), signal: AbortSignal.timeout(30000) });
+          if (!res.ok || my !== run) return;
+          const url = URL.createObjectURL(await res.blob());
+          await playSrc(url, my); URL.revokeObjectURL(url);
+        }
+      } catch { /* offline or the voice is away: the text is on the screen */ }
+      if (my === run) mark(null);
+    }
+    return { say, stop, playing: (b) => btn === b };
+  })();
+  const sceneWords = (s) => `${s.title || ''}. ${s.text || ''}`;
 
   // ---------- screens ----------
   const screens = ['home', 'play-screen', 'mine', 'story', 'scene-ed'];
   let backTo = null;
   function show(id, back = null) {
+    if (id !== 'play-screen') voice.stop();
     for (const s of screens) $(s).hidden = s !== id;
     backTo = back;
     $('back').hidden = !back;
@@ -75,6 +113,8 @@
     $('found').textContent = n ? `Du har hittat ${n} av ${total} slut.` : `Det finns ${total} slut att hitta.`;
     $('ai').textContent = '🤖 AI-berättaren: ' + (store.ai ? 'på' : 'av');
     $('ai').setAttribute('aria-pressed', String(store.ai));
+    $('read').textContent = '🗣️ Läs upp själv: ' + (store.read ? 'på' : 'av');
+    $('read').setAttribute('aria-pressed', String(store.read));
     renderScore();
   }
   $('sound').addEventListener('click', () => {
@@ -82,9 +122,15 @@
     $('sound').textContent = store.sound ? '🔊' : '🔈';
     $('sound').setAttribute('aria-pressed', String(store.sound));
     $('sound').setAttribute('aria-label', store.sound ? 'Ljud på' : 'Ljud av');
-    if (!store.sound) ev('sound_off');
+    if (!store.sound) { voice.stop(); ev('sound_off'); }
   });
   $('ai').addEventListener('click', () => { store.ai = !store.ai; save(); renderHome(); });
+  $('read').addEventListener('click', () => { store.read = !store.read; save(); renderHome(); });
+  $('say').addEventListener('click', () => {
+    const s = game && game.story.scenes[game.at];
+    if (voice.playing($('say'))) return voice.stop();
+    if (s) voice.say(sceneWords(s), $('say'));
+  });
 
   // ---------- playing ----------
   let game = null;
@@ -107,6 +153,7 @@
   function go(id) {
     const { story } = game, s = story.scenes[id];
     game.at = id; game.roll = null;
+    voice.stop();
     $('roll').hidden = true; $('ending').hidden = true; $('s-got').hidden = true;
     const pic = $('pic'); pic.replaceChildren();
     if (s && s.pic && BILDER[s.pic]) pic.append(el('img', { src: 'bilder/' + s.pic + '.svg', alt: BILDER[s.pic], width: 400, height: 300 }));
@@ -119,6 +166,7 @@
     }
     $('s-title').textContent = s.title || 'Utan rubrik';
     $('s-text').textContent = s.text || '';
+    if (store.read) voice.say(sceneWords(s), $('say'));
     // items the scene hands over
     const got = (s.gives || []).filter((g) => !game.items.has(g) && RYMD.items[g]);
     for (const g of got) game.items.add(g);
@@ -145,6 +193,7 @@
   }
 
   function choose(c) {
+    sounds.step();
     if (!c.dice) return go(c.to);
     game.roll = c;
     $('choices').hidden = true;
@@ -178,14 +227,14 @@
     };
     spin();
   });
-  $('roll-on').addEventListener('click', () => go(game.next));
+  $('roll-on').addEventListener('click', () => { sounds.step(); go(game.next); });
 
   // The narrator: the AI retells the outcome in the built-in story; its own line when the AI is off or away.
   async function tell(c, r, ok) {
     const line = ok ? c.ok : c.no, told = $('told');
     if (game.own || !line) { told.hidden = true; return; }
     told.hidden = false;
-    if (!store.ai) { told.textContent = line; return; }
+    if (!store.ai) { showTold(line); return; }
     told.textContent = '🤖 Berättaren tänker …';
     const s = game.story.scenes[game.at], roll = c;
     const input = `Scen: ${s.title}. ${s.text}\nValet: ${c.text}.\nTärningen visade ${r}, och det behövdes ${c.dice} eller mer: det ${ok ? 'lyckades' : 'misslyckades'}.\nDet här händer: ${line}`;
@@ -196,12 +245,16 @@
       if (res.ok) text = (await res.json()).text;
     } catch { /* offline, or the AI is away */ }
     if (game.roll !== roll) return;                 // the child has moved on
-    told.replaceChildren();
-    if (text && text.trim()) {
-      told.append(el('span', { class: 'ai-tag', text: '🤖 AI-berättaren' }), ' ', clip(text.trim(), 400));
-    } else {
-      told.textContent = line;
-    }
+    if (text && text.trim()) showTold(clip(text.trim(), 400), true);
+    else showTold(line);
+  }
+  // The narrator's line, with its own read-aloud button (read at once when "Läs upp själv" is on).
+  function showTold(text, ai = false) {
+    const told = $('told');
+    const b = el('button', { class: 'icon say-small', type: 'button', 'aria-label': 'Läs upp', text: '🗣️',
+      onclick: () => (voice.playing(b) ? voice.stop() : voice.say(text, b)) });
+    told.replaceChildren(...(ai ? [el('span', { class: 'ai-tag', text: '🤖 AI-berättaren' }), ' '] : []), text, b);
+    if (store.read) voice.say(text, b);
   }
 
   function ending(id, s) {

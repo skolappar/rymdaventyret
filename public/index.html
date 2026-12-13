@@ -14,7 +14,7 @@
   <meta property="og:locale" content="sv_SE">
   <meta name="theme-color" content="#1d2b5e">
   <!-- The revision: raise both with every change that goes live (app.js shows them on the start screen) -->
-  <meta name="skolappar:version" content="1">
+  <meta name="skolappar:version" content="2">
   <meta name="skolappar:updated" content="2026-12-13">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -44,7 +44,10 @@
             <button class="secondary" id="write" type="button">✏️ Skriv ditt eget</button>
           </div>
           <p class="found" id="found"></p>
-          <button class="toggle" id="ai" type="button" aria-pressed="true">🤖 AI-berättaren: på</button>
+          <div class="row toggles">
+            <button class="toggle" id="ai" type="button" aria-pressed="true">🤖 AI-berättaren: på</button>
+            <button class="toggle" id="read" type="button" aria-pressed="false">🗣️ Läs upp själv: av</button>
+          </div>
         </div>
       </div>
       <p class="facts">Åk 4–6, svenska. Ett äventyr tar fem till tio minuter, och det finns fem slut att hitta.</p>
@@ -52,7 +55,7 @@
         <summary>För dig som är vuxen</summary>
         <p><b>Lgr22, svenska åk 4–6:</b> ”Berättande texters budskap, språkliga drag och uppbyggnad.” (SV.4-6.3.2) och ”Skapande av texter där ord, bild och ljud samspelar, såväl med som utan digitala verktyg.” (SV.4-6.1.4). <b>Matematik åk 4–6:</b> ”Slumpmässiga händelser, chans och risk …” (MA.4-6.4.1)</p>
         <p>Barnet läser ett förgrenat äventyr och väljer vad som händer. Vissa val avgörs av en tjugosidig tärning, och appen visar chansen före slaget (”9 av 20”). Det finns fem olika slut, och inget val gör att spelet tar slut för gott. I ”Skriv ditt eget” bygger barnet ett eget äventyr av scener med text, bild och val, och appen visar om en scen inte går att nå, om ett val inte leder någonstans eller om sluten saknas – inledning, händelseförlopp och avslutning.</p>
-        <p>Allt står i text, så appen fungerar utan ljud. AI-berättaren (Shipholms AI, på svenska servrar) berättar med egna ord hur ett tärningsslag gick i det inbyggda äventyret. Bara valet och tärningen skickas, aldrig något barnet har skrivit. Den går att stänga av på startskärmen, och då visas appens egna meningar.</p>
+        <p>Varje scen och berättarens rad kan läsas upp med 🗣️, eller av sig själv när ”Läs upp själv” är på. Det inbyggda äventyret läses av Shipholms svenska röst (färdiga ljudfiler). I barnets eget äventyr skickas texten till Shipholms uppläsning bara när barnet trycker på 🗣️, och den sparas inte där. Allt står också i text, så appen fungerar utan ljud. AI-berättaren (Shipholms AI, på svenska servrar) berättar med egna ord hur ett tärningsslag gick i det inbyggda äventyret. Bara valet och tärningen skickas, aldrig något barnet har skrivit. Den går att stänga av på startskärmen, och då visas appens egna meningar.</p>
         <p>Barnets egna äventyr sparas bara på den här enheten och kan sparas som en fil att dela. Bilderna är ritade av Shipholms illustrationsverktyg.</p>
         <p>Inga konton, ingen reklam, inga uppgifter om barn.</p>
         <p><a href="https://www.skolappar.org/app/rymdaventyret">Rymdäventyret i Skolappars katalog</a></p>
@@ -66,7 +69,10 @@
       <article class="scene">
         <figure class="pic" id="pic"></figure>
         <div class="words">
-          <h2 id="s-title"></h2>
+          <div class="title-row">
+            <h2 id="s-title"></h2>
+            <button class="icon say" id="say" type="button" aria-label="Läs upp">🗣️</button>
+          </div>
           <p class="text" id="s-text"></p>
           <p class="got" id="s-got" aria-live="polite" hidden></p>
           <div class="roll" id="roll" hidden>
@@ -137,6 +143,7 @@
     </section>
   </main>
   <script src="story.js"></script>
+  <script src="ljud/lines.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

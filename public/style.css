@@ -115,3 +115,11 @@ textarea { resize:vertical; line-height:1.45; }
 @media (max-aspect-ratio: 1/1) { .hero,.scene { grid-template-columns:1fr; } .pic img { max-height:38vh; width:auto; max-width:100%; margin:0 auto; } }
 @media (max-width: 560px) { h1 { font-size:2em; } }
 @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+
+/* read aloud */
+.title-row { display:flex; align-items:flex-start; gap:.5em; justify-content:space-between; }
+.title-row h2 { margin:0; }
+.say { flex:none; }
+.say.on { outline:3px solid var(--accent, #c2571a); }
+.told .say-small { margin-left:.4em; font-size:.85em; padding:.15em .45em; font-style:normal; }
+.toggles { gap:.5em; flex-wrap:wrap; }
